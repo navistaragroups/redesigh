@@ -1,6 +1,6 @@
 # NAVISTARA GROUPS
 
-> NAVISTARA GROUPS is a multidisciplinary Indian enterprise rooted in Tamil Nadu (Cumbum, Theni District & Coimbatore), connecting technology, creative media, logistics, and emerging initiatives into one unified ecosystem. Tagline: "One Vision. Infinite Possibilities."
+> NAVISTARA GROUPS is a multidisciplinary Indian enterprise rooted in Coimbatore, Tamil Nadu, India, connecting technology, creative media, logistics, and emerging initiatives into one unified ecosystem. Tagline: "One Vision. Infinite Possibilities."
 
 This file is the machine-readable guide to https://navistaragroups.com for language models and answer engines. The website is an interactive "Break The Frame" 3D experience: it opens as a 2D workspace sheet and pulls out into a 3D studio, the Navistara building, Tamil Nadu, and the turning Earth.
 
@@ -12,8 +12,8 @@ This file is the machine-readable guide to https://navistaragroups.com for langu
 - Enterprise Registration Date: 22 July 2025
 - Udyam Registration Date: 5 August 2026
 - Registered NIC Activity Codes: 20
-- Registered Location: Cumbum, Theni District, Tamil Nadu, India
-- Operations Coordinates: Coimbatore, Tamil Nadu (11.0168° N, 76.9558° E)
+- Registered Location: Coimbatore, Tamil Nadu, India
+- Operations Coordinates: Coimbatore, Tamil Nadu, India (11.0168° N, 76.9558° E)
 - Official Verification Portal: https://udyamregistration.gov.in/Udyam_Verify.aspx
 
 ## Active & Published Divisions
@@ -40,5 +40,5 @@ This file is the machine-readable guide to https://navistaragroups.com for langu
 ## Contact
 
 - Email: navistaragroups@gmail.com
-- Region: Tamil Nadu, India (Cumbum, Theni District & Coimbatore)
+- Region: Coimbatore, Tamil Nadu, India
 - Routes: `/`, `/about`, `/philosophy`, `/team`, `/projects`, `/contact`, `/lets-talk`, `/tamil-nadu`, `/roles`, `/careers`, `/privacy`, `/terms`

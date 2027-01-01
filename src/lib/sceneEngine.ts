@@ -12,13 +12,12 @@ import {
   REVEAL_UNIFORMS,
   WIRE_UNIFORMS,
   injectReveal,
+  makeEdgedDeviceMaterial,
   makeFinaleFrameMaterial,
-  makeFoilMaterial,
-  makeGrainyMaterial,
-  makeLiquidPearlMaterial,
-  makeRisoMaterial,
 } from "./shaders";
 import { paintLivePageCanvas } from "./domPainter";
+import { buildStylizedGlobe } from "./globeBuilder";
+import { buildStudioAndDistrict } from "./studioBuilder";
 
 export interface GpuInfo {
   name: string;
@@ -72,10 +71,10 @@ const CAMS: Record<string, CamKeyframe> = {
   officeB: kf([1.38, 1.92, 3.8], [-1.15, 0.77, -2.05], 49, 0.9),
   table: kf([-0.18, 1.71, 2.47], [-1.15, 0.78, 0.72], 32, 1.0),
   tableB: kf([-0.3, 1.68, 2.42], [-1.15, 0.78, 0.72], 31, 1.0),
-  about: kf([-0.85, 1.5, 1.7], [-2.4, 1.56, -4.0], 44, 1.2),
-  aboutB: kf([-1.15, 1.5, 1.2], [-2.35, 1.58, -4.0], 42, 1.2),
-  people: kf([0.2, 1.72, 2.7], [-1.6, 1.65, -3.7], 44, 1.2),
-  peopleB: kf([0.7, 1.74, 2.45], [-1.6, 1.65, -3.7], 42, 1.2),
+  about: kf([-0.85, 1.5, 1.7], [-2.4, 1.65, -4.0], 44, 1.2),
+  aboutB: kf([-1.15, 1.5, 1.2], [-2.35, 1.65, -4.0], 42, 1.2),
+  people: kf([0.2, 1.72, 2.7], [-1.55, 1.65, -3.55], 44, 1.2),
+  peopleB: kf([0.7, 1.74, 2.45], [-1.55, 1.65, -3.55], 42, 1.2),
   faves: kf([1.35, 1.25, 0.55], [3.9, 1.15, -3.2], 38, 1.5),
   favesB: kf([1.6, 1.22, 0.2], [3.9, 1.15, -3.2], 36, 1.5),
   pro: kf([1.38, 1.36, -1.25], [1.8, 1.22, -4.0], 40, 1.5),
@@ -91,8 +90,8 @@ const EXIT_SPLINE = new THREE.CatmullRomCurve3(
   [
     CAMS.projectsB.pos.clone(),
     new THREE.Vector3(0.9, 1.6, 0),
-    new THREE.Vector3(0.35, 1.9, 2.8),
-    new THREE.Vector3(1.2, 2.6, 9.5),
+    new THREE.Vector3(0.15, 1.75, 3.2),
+    new THREE.Vector3(0.6, 2.2, 8.8),
     new THREE.Vector3(6.5, 3.0, 16.5),
     CAMS.building.pos.clone(),
   ],
@@ -127,19 +126,19 @@ function globeAnchor(deltaNorth: number): THREE.Vector3 {
 
 const EARTH_CAMS = {
   low: {
-    pos: COIMBATORE_NORM.clone().multiplyScalar(EARTH_RADIUS + 1.45),
+    pos: COIMBATORE_NORM.clone().multiplyScalar(EARTH_RADIUS + 2.2),
     look: COIMBATORE_NORM.clone().multiplyScalar(EARTH_RADIUS),
     up: NORTH_REF.clone(),
     fov: 34,
   },
   high: {
-    pos: COIMBATORE_NORM.clone().multiplyScalar(EARTH_RADIUS + 3.5),
+    pos: COIMBATORE_NORM.clone().multiplyScalar(EARTH_RADIUS + 5.2),
     look: COIMBATORE_NORM.clone().multiplyScalar(EARTH_RADIUS),
     up: NORTH_REF.clone(),
     fov: 34,
   },
   horizon: {
-    pos: globeAnchor(-0.2).multiplyScalar(EARTH_RADIUS + 2.5),
+    pos: globeAnchor(-0.2).multiplyScalar(EARTH_RADIUS + 4.0),
     look: globeAnchor(0.1).multiplyScalar(EARTH_RADIUS),
     up: globeAnchor(-0.2),
     fov: 38,
@@ -161,22 +160,6 @@ const EARTH_CAMS = {
   })(),
 };
 
-function makeTextCanvasTexture(
-  w: number,
-  h: number,
-  draw: (ctx: CanvasRenderingContext2D) => void
-): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (ctx) draw(ctx);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 export interface SceneCallbacks {
   onFailed: (why: string, note: string) => void;
   onPillClick: (pill: "red" | "blue") => void;
@@ -191,10 +174,11 @@ export class NavistaraSceneEngine {
   private rafId = 0;
   private disposed = false;
 
-  private studioGroup = new THREE.Group();
-  private earthGroup = new THREE.Group();
+  private studioGroup: THREE.Group;
+  private earthGroup: THREE.Group;
   private deviceGroup = new THREE.Group();
   private finaleGroup = new THREE.Group();
+  private coimbatorePin: THREE.Group;
 
   private liveCanvas = document.createElement("canvas");
   private liveTexture: THREE.CanvasTexture;
@@ -208,9 +192,11 @@ export class NavistaraSceneEngine {
     uGlow: { value: number };
   };
   private starMat: THREE.ShaderMaterial;
-  private earthCloudsMesh: THREE.Mesh | null = null;
-  private teamCards: THREE.Mesh[] = [];
-  private pillMeshes: { mesh: THREE.Mesh; kind: "red" | "blue" }[] = [];
+  private teamCards: THREE.Mesh[];
+  private pillMeshes: { mesh: THREE.Mesh; kind: "red" | "blue" }[];
+  private doorLeft: THREE.Mesh;
+  private doorRight: THREE.Mesh;
+  private windowGlowMats: THREE.MeshStandardMaterial[];
   private visitorLightsGroup = new THREE.Group();
 
   private ambientLight: THREE.AmbientLight;
@@ -229,7 +215,7 @@ export class NavistaraSceneEngine {
   private isDark = true;
   private callbacks: SceneCallbacks;
 
-  private screenWorldCenter = new THREE.Vector3(0.3, 1.02, 1.2);
+  private screenWorldCenter = new THREE.Vector3(0.3, 0.98, 1.2);
   private screenDistance = 0.65;
 
   constructor(
@@ -254,25 +240,29 @@ export class NavistaraSceneEngine {
 
     this.ambientLight = new THREE.AmbientLight(0xd9ccff, 0.75);
     this.sunLight = new THREE.DirectionalLight(0xfff4ea, 1.85);
-    this.sunLight.position.set(16, 24, 18);
+    this.sunLight.position.set(-14, 18, 14);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(1024, 1024);
     this.roomLight = new THREE.PointLight(0xa084ff, 2.2, 18);
     this.roomLight.position.set(0, 3.1, 0);
 
     this.scene.add(this.ambientLight, this.sunLight, this.roomLight);
-    this.scene.add(this.studioGroup, this.earthGroup);
 
     // Live 2D->3D Canvas Texture
-    paintLivePageCanvas(
-      this.liveCanvas,
-      this.isDark,
-      window.innerWidth,
-      window.innerHeight
-    );
+    const repaint = () => {
+      paintLivePageCanvas(
+        this.liveCanvas,
+        this.isDark,
+        window.innerWidth,
+        window.innerHeight,
+        repaint
+      );
+      this.liveTexture.needsUpdate = true;
+    };
     this.liveTexture = new THREE.CanvasTexture(this.liveCanvas);
     this.liveTexture.colorSpace = THREE.SRGBColorSpace;
     this.liveTexture.minFilter = THREE.LinearFilter;
+    repaint();
 
     this.screenMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -294,17 +284,13 @@ export class NavistaraSceneEngine {
         varying vec2 vUv;
         void main() {
           vec3 live = texture2D(tLive, vUv).rgb;
-          vec3 glow = vec3(0.41, 0.21, 0.98) * (0.25 + 0.15 * sin(uTime * 1.5 + vUv.y * 4.0));
-          gl_FragColor = vec4(mix(glow + live * 0.6, live, uLive), 1.0);
+          vec3 k = clamp((live - 0.62) / 0.38, 0.0, 0.972);
+          vec3 crisp = mix(live, 0.62 + 0.38 * atanh(k), step(0.62, live));
+          vec3 glow = vec3(0.41, 0.21, 0.98) * (0.18 + 0.12 * sin(uTime * 1.4 + vUv.y * 4.0));
+          gl_FragColor = vec4(mix(glow + crisp * 0.72, crisp, uLive), 1.0);
         }
       `,
     });
-
-    const pearl = makeLiquidPearlMaterial();
-    this.pearlUniforms = pearl.uTime;
-
-    const riso = makeRisoMaterial([3.5, 2.16]);
-    this.risoUniforms = riso.uniforms;
 
     this.starMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -332,545 +318,22 @@ export class NavistaraSceneEngine {
       `,
     });
 
-    this.buildStudio(pearl.mat, riso.mat);
-    this.buildDistrictAndBuilding();
-    this.buildEarth();
+    const builtStudio = buildStudioAndDistrict(true);
+    this.studioGroup = builtStudio.studioGroup;
+    this.pearlUniforms = builtStudio.pearlUniforms;
+    this.risoUniforms = builtStudio.risoUniforms;
+    this.teamCards = builtStudio.teamCards;
+    this.pillMeshes = builtStudio.pillMeshes;
+    this.doorLeft = builtStudio.doorLeft;
+    this.doorRight = builtStudio.doorRight;
+    this.windowGlowMats = builtStudio.windowGlowMats;
 
-    this.resize(window.innerWidth, window.innerHeight);
-    this.applyTheme(this.isDark);
-    this.bindEvents();
-
-    // Expose Fave-style telemetry hook for ?gl debug overlay
-    (window as unknown as Record<string, unknown>).__glStat = {
-      frames: 0,
-      drawn: 0,
-      readyAt: Math.round(performance.now() / 100) / 10,
-      max: 0,
-      threw: "",
-    };
-
-    this.animate();
-  }
-
-  private buildStudio(
-    pearlMat: THREE.MeshPhysicalMaterial,
-    risoMat: THREE.MeshStandardMaterial
-  ): void {
-    const plasterMat = makeGrainyMaterial(
-      new THREE.MeshStandardMaterial({ color: 0xe9dcea, roughness: 0.88 }),
-      1,
-      1.2,
-      0
-    );
-    const deskMat = makeGrainyMaterial(
-      new THREE.MeshStandardMaterial({ color: 0xf3e6da, roughness: 0.65 }),
-      0.8,
-      1.5,
-      0
-    );
-    const violetMat = injectReveal(
-      new THREE.MeshStandardMaterial({
-        color: 0x6835fc,
-        roughness: 0.42,
-        metalness: 0.15,
-      })
-    );
-    const inkMat = injectReveal(
-      new THREE.MeshStandardMaterial({
-        color: 0x1c1b25,
-        roughness: 0.5,
-        metalness: 0.25,
-      })
-    );
-
-    // Studio floor & back/side walls (12m x 9m x 3.6m)
-    const floor = new THREE.Mesh(
-      new THREE.BoxGeometry(12, 0.14, 9),
-      plasterMat
-    );
-    floor.position.set(0, -0.07, 0);
-    floor.receiveShadow = true;
-    this.studioGroup.add(floor);
-
-    const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(12, 3.6, 0.2),
-      plasterMat
-    );
-    backWall.position.set(0, 1.8, -4.5);
-    backWall.receiveShadow = true;
-    this.studioGroup.add(backWall);
-
-    const rightWall = new THREE.Mesh(
-      new THREE.BoxGeometry(0.2, 3.6, 9),
-      plasterMat
-    );
-    rightWall.position.set(6.0, 1.8, 0);
-    rightWall.receiveShadow = true;
-    this.studioGroup.add(rightWall);
-
-    // Desk (J: x=0.2, z=0.9, w=3.4, d=1.15, y=0.75)
-    const deskTop = new THREE.Mesh(
-      new RoundedBoxGeometry(3.4, 0.08, 1.15, 3, 0.02),
-      deskMat
-    );
-    deskTop.position.set(0.2, 0.71, 0.9);
-    deskTop.castShadow = true;
-    deskTop.receiveShadow = true;
-    this.studioGroup.add(deskTop);
-
-    for (const lx of [-1.35, 1.75]) {
-      for (const lz of [0.42, 1.38]) {
-        const leg = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.028, 0.028, 0.7, 12),
-          inkMat
-        );
-        leg.position.set(lx, 0.35, lz);
-        this.studioGroup.add(leg);
-      }
-    }
-
-    // Procedural Visitor Device (Laptop/Phone) sitting on Desk at (0.3, 0.75, 1.2)
     this.buildVisitorDevice();
     this.studioGroup.add(this.deviceGroup);
 
-    // Red & Blue Pills on Desk Table
-    const redPill = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.022, 0.045, 8, 16),
-      injectReveal(
-        new THREE.MeshPhysicalMaterial({
-          color: 0xd92b4b,
-          roughness: 0.12,
-          clearcoat: 1,
-        })
-      )
-    );
-    redPill.position.set(-0.95, 0.77, 0.72);
-    redPill.rotation.z = Math.PI / 2;
-    redPill.rotation.y = 0.35;
-    this.studioGroup.add(redPill);
-    this.pillMeshes.push({ mesh: redPill, kind: "red" });
-
-    const bluePill = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.022, 0.045, 8, 16),
-      injectReveal(
-        new THREE.MeshPhysicalMaterial({
-          color: 0x397bff,
-          roughness: 0.12,
-          clearcoat: 1,
-        })
-      )
-    );
-    bluePill.position.set(-1.12, 0.77, 0.82);
-    bluePill.rotation.z = Math.PI / 2;
-    bluePill.rotation.y = -0.45;
-    this.studioGroup.add(bluePill);
-    this.pillMeshes.push({ mesh: bluePill, kind: "blue" });
-
-    // About Milestone Plaque + Bookshelf (x=-2.4, z=-4.0)
-    const aboutTex = makeTextCanvasTexture(1024, 640, (ctx) => {
-      ctx.fillStyle = "#1a0f45";
-      ctx.fillRect(0, 0, 1024, 640);
-      ctx.strokeStyle = "#6835fc";
-      ctx.lineWidth = 8;
-      ctx.strokeRect(20, 20, 984, 600);
-      ctx.fillStyle = "#a084ff";
-      ctx.font = "600 28px monospace";
-      ctx.fillText("NAVISTARA GROUPS · VERIFIED MILESTONES", 64, 96);
-      ctx.fillStyle = "#efeaf5";
-      ctx.font = "700 62px sans-serif";
-      ctx.fillText("2025   ·   20 NIC   ·   2026", 64, 210);
-      ctx.fillStyle = "#c9b8f0";
-      ctx.font = "400 28px sans-serif";
-      ctx.fillText("UDYAM-TN-23-0073293 · Micro Enterprise", 64, 290);
-      ctx.fillText("Cumbum, Theni District · Tamil Nadu, India", 64, 340);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "italic 34px Georgia, serif";
-      ctx.fillText("Technologies  ·  Visuals  ·  Logistics", 64, 460);
-    });
-    const aboutBoard = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.3, 1.44),
-      injectReveal(new THREE.MeshBasicMaterial({ map: aboutTex }))
-    );
-    aboutBoard.position.set(-2.45, 1.65, -4.36);
-    this.studioGroup.add(aboutBoard);
-
-    // Philosophy Monument (Golden-Ratio Frame + Liquid Pearl Orb at x=-1.8, z=-3.98)
-    const philoGroup = new THREE.Group();
-    philoGroup.position.set(-1.6, 0, -3.7);
-    philoGroup.rotation.y = 0.1;
-    const basePlinth = new THREE.Mesh(
-      new RoundedBoxGeometry(2.1, 0.14, 0.6, 2, 0.02),
-      plasterMat
-    );
-    basePlinth.position.set(0, 0.07, 0);
-    const frameL = new THREE.Mesh(
-      new RoundedBoxGeometry(0.16, 2.7, 0.16, 2, 0.015),
-      violetMat
-    );
-    frameL.position.set(-0.85, 1.49, 0);
-    const frameR = new THREE.Mesh(
-      new RoundedBoxGeometry(0.16, 2.7, 0.16, 2, 0.015),
-      violetMat
-    );
-    frameR.position.set(0.85, 1.49, 0);
-    const frameTop = new THREE.Mesh(
-      new RoundedBoxGeometry(1.86, 0.16, 0.16, 2, 0.015),
-      violetMat
-    );
-    frameTop.position.set(0, 2.8, 0);
-    const pearlMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 96, 72),
-      pearlMat
-    );
-    pearlMesh.position.set(0.05, 1.55, 0.05);
-    pearlMesh.castShadow = true;
-    philoGroup.add(basePlinth, frameL, frameR, frameTop, pearlMesh);
-    this.studioGroup.add(philoGroup);
-
-    // Team / Leadership Stage (i: x=2.95..6, z=-4.5..-2.2, h=0.3)
-    const stage = new THREE.Mesh(
-      new RoundedBoxGeometry(3.05, 0.3, 2.3, 2, 0.02),
-      deskMat
-    );
-    stage.position.set(4.47, 0.15, -3.35);
-    stage.receiveShadow = true;
-    this.studioGroup.add(stage);
-
-    const texLoader = new THREE.TextureLoader();
-    COPY.TEAM.forEach((member, idx) => {
-      const tex = texLoader.load(member.photo);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const cardMat = makeFoilMaterial(tex);
-      const card = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.35), cardMat);
-      card.position.set(3.45 + idx * 1.15, 1.15, -3.35);
-      card.rotation.y = -0.45;
-      card.userData = { teamIndex: idx };
-      this.studioGroup.add(card);
-      this.teamCards.push(card);
-    });
-
-    // Projects Wall Screen (V: x=1.8, y=1.24, z=-4.02, w=1.45, h=0.82)
-    const projTex = makeTextCanvasTexture(1280, 720, (ctx) => {
-      ctx.fillStyle = "#0c091c";
-      ctx.fillRect(0, 0, 1280, 720);
-      ctx.fillStyle = "#6835fc";
-      ctx.fillRect(0, 0, 1280, 12);
-      ctx.fillStyle = "#a084ff";
-      ctx.font = "600 26px monospace";
-      ctx.fillText("INNOVATION & ECOSYSTEM · NAVISTARA GROUPS", 64, 88);
-
-      COPY.PROJECTS.forEach((p, idx) => {
-        const x = 64 + idx * 590;
-        ctx.fillStyle = "#181239";
-        ctx.fillRect(x, 140, 540, 490);
-        ctx.strokeStyle = "#6835fc";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x, 140, 540, 490);
-        ctx.fillStyle = "#a084ff";
-        ctx.font = "600 22px monospace";
-        ctx.fillText(p.year.toUpperCase(), x + 36, 200);
-        ctx.fillStyle = "#efeaf5";
-        ctx.font = "700 44px sans-serif";
-        ctx.fillText(p.name, x + 36, 265);
-        ctx.fillStyle = "#c9b8f0";
-        ctx.font = "400 21px sans-serif";
-        const subWords = p.subtitle.split(" ");
-        let line1 = "";
-        let line2 = "";
-        for (const w of subWords) {
-          if ((line1 + " " + w).trim().length <= 30) {
-            line1 = (line1 + " " + w).trim();
-          } else {
-            line2 = (line2 + " " + w).trim();
-          }
-        }
-        ctx.fillText(line1, x + 36, 318);
-        if (line2) ctx.fillText(line2.slice(0, 32), x + 36, 348);
-        ctx.fillStyle = "#a39cc4";
-        ctx.font = "400 18px sans-serif";
-        p.objectives.slice(0, 3).forEach((obj, oi) => {
-          const txt = obj.length > 36 ? obj.slice(0, 35) + "…" : obj;
-          ctx.fillText("• " + txt, x + 36, 415 + oi * 46);
-        });
-      });
-    });
-    const projScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.75, 0.98),
-      injectReveal(new THREE.MeshBasicMaterial({ map: projTex }))
-    );
-    projScreen.position.set(1.8, 1.32, -4.34);
-    this.studioGroup.add(projScreen);
-
-    // Risograph Wall Art on Right Wall (m: x=5.88, y=1.95, z=0.35, w=3.5, h=2.16)
-    const risoWall = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.5, 2.16),
-      risoMat
-    );
-    risoWall.position.set(5.88, 1.95, 0.35);
-    risoWall.rotation.y = -Math.PI / 2;
-    this.studioGroup.add(risoWall);
-  }
-
-  private buildVisitorDevice(): void {
-    this.deviceGroup.clear();
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-    const w = isMobile ? 0.34 : 0.68;
-    const h = isMobile ? 0.64 : 0.42;
-    const bodyMat = injectReveal(
-      new THREE.MeshStandardMaterial({
-        color: 0x3b3d4a,
-        metalness: 0.88,
-        roughness: 0.32,
-      })
-    );
-    const bezelMat = injectReveal(
-      new THREE.MeshStandardMaterial({
-        color: 0x0b0b12,
-        metalness: 0.25,
-        roughness: 0.15,
-      })
-    );
-
-    const chassis = new THREE.Mesh(
-      new RoundedBoxGeometry(w, h, 0.022, 3, 0.012),
-      bodyMat
-    );
-    const bezel = new THREE.Mesh(
-      new THREE.PlaneGeometry(w - 0.024, h - 0.024),
-      bezelMat
-    );
-    bezel.position.z = 0.0115;
-
-    const screenW = w - 0.044;
-    const screenH = h - 0.044;
-    const screen = new THREE.Mesh(
-      new THREE.PlaneGeometry(screenW, screenH),
-      this.screenMat
-    );
-    screen.position.z = 0.0122;
-
-    this.deviceGroup.add(chassis, bezel, screen);
-
-    if (!isMobile) {
-      const base = new THREE.Mesh(
-        new RoundedBoxGeometry(w, 0.018, 0.42, 3, 0.008),
-        bodyMat
-      );
-      base.position.set(0, -h / 2 - 0.01, 0.21);
-      this.deviceGroup.add(base);
-    }
-
-    this.deviceGroup.position.set(0.3, 0.75 + h / 2 + 0.02, 1.2);
-    this.screenWorldCenter.set(0.3, 0.75 + h / 2 + 0.02, 1.212);
-    this.screenDistance = screenH / (2 * Math.tan(THREE.MathUtils.degToRad(44) / 2));
-  }
-
-  private buildDistrictAndBuilding(): void {
-    // 4-story Navistara Corporate Tower exterior wrapping studio (G: 12.6m x 9.6m x 16.7m)
-    const brickMat = makeGrainyMaterial(
-      new THREE.MeshStandardMaterial({ color: 0xdcbcb2, roughness: 0.85 }),
-      1,
-      1.0,
-      1
-    );
-    const glassMat = injectReveal(
-      new THREE.MeshPhysicalMaterial({
-        color: 0x6835fc,
-        roughness: 0.08,
-        metalness: 0.15,
-        transmission: 0.35,
-        transparent: true,
-        opacity: 0.72,
-      })
-    );
-    const towerUpper = new THREE.Mesh(
-      new RoundedBoxGeometry(12.6, 12.8, 9.6, 2, 0.08),
-      brickMat
-    );
-    towerUpper.position.set(0, 10.3, 0);
-    towerUpper.castShadow = true;
-    this.studioGroup.add(towerUpper);
-
-    const glassCrown = new THREE.Mesh(
-      new THREE.BoxGeometry(12.75, 1.6, 9.75),
-      glassMat
-    );
-    glassCrown.position.set(0, 15.6, 0);
-    this.studioGroup.add(glassCrown);
-
-    // Rooftop Navistara Sign
-    const signTex = makeTextCanvasTexture(1024, 256, (ctx) => {
-      ctx.fillStyle = "#1a0f45";
-      ctx.fillRect(0, 0, 1024, 256);
-      ctx.fillStyle = "#efeaf5";
-      ctx.font = "700 68px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("NAVISTARA GROUPS", 512, 130);
-      ctx.fillStyle = "#a084ff";
-      ctx.font = "500 28px monospace";
-      ctx.fillText("TAMIL NADU · INDIA", 512, 195);
-    });
-    const signMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(8.5, 2.1),
-      injectReveal(new THREE.MeshBasicMaterial({ map: signTex }))
-    );
-    signMesh.position.set(0, 17.8, 4.82);
-    this.studioGroup.add(signMesh);
-
-    // Procedural Tamil Nadu District City Grid (excluding center block)
-    const cityMat = makeGrainyMaterial(
-      new THREE.MeshStandardMaterial({ color: 0xc9b8f0, roughness: 0.9 }),
-      0.8,
-      0.25,
-      0
-    );
-    const cityGeo = new THREE.BoxGeometry(1, 1, 1);
-    const count = 96;
-    const cityInst = new THREE.InstancedMesh(cityGeo, cityMat, count);
-    const dummy = new THREE.Object3D();
-    let idx = 0;
-    for (let gx = -5; gx <= 5 && idx < count; gx++) {
-      for (let gz = -5; gz <= 5 && idx < count; gz++) {
-        if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) continue;
-        const h = 8 + ((Math.abs(gx * 17 + gz * 31) % 7) * 5.5);
-        dummy.position.set(gx * 34, h / 2, gz * 34);
-        dummy.scale.set(20, h, 20);
-        dummy.updateMatrix();
-        cityInst.setMatrixAt(idx++, dummy.matrix);
-      }
-    }
-    cityInst.count = idx;
-    this.studioGroup.add(cityInst);
-
-    // Ground plane + Noyyal / Suruli River ribbon
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(600, 600),
-      makeGrainyMaterial(
-        new THREE.MeshStandardMaterial({ color: 0x22145a, roughness: 0.95 }),
-        0.6,
-        0.08,
-        0
-      )
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.15;
-    this.studioGroup.add(ground);
-
-    const river = new THREE.Mesh(
-      new THREE.PlaneGeometry(600, 54),
-      new THREE.MeshStandardMaterial({
-        color: 0x431db6,
-        roughness: 0.15,
-        metalness: 0.65,
-      })
-    );
-    river.rotation.x = -Math.PI / 2;
-    river.position.set(0, -0.05, -210);
-    this.studioGroup.add(river);
-  }
-
-  private buildEarth(): void {
-    const loader = new THREE.TextureLoader();
-    const dayTex = loader.load("/textures/earth-day.webp");
-    const nightTex = loader.load("/textures/earth-night.webp");
-    const specTex = loader.load("/textures/earth-specular.webp");
-    const normTex = loader.load("/textures/earth-normal.webp");
-    const cloudTex = loader.load("/textures/earth-clouds.webp");
-    dayTex.colorSpace = THREE.SRGBColorSpace;
-    nightTex.colorSpace = THREE.SRGBColorSpace;
-
-    const earthMat = new THREE.MeshPhongMaterial({
-      map: dayTex,
-      normalMap: normTex,
-      specularMap: specTex,
-      specular: new THREE.Color(0x6835fc),
-      shininess: 18,
-      emissiveMap: nightTex,
-      emissive: new THREE.Color(0xa084ff),
-      emissiveIntensity: 0.55,
-    });
-    const globe = new THREE.Mesh(
-      new THREE.SphereGeometry(EARTH_RADIUS, 64, 64),
-      earthMat
-    );
-    this.earthGroup.add(globe);
-
-    const clouds = new THREE.Mesh(
-      new THREE.SphereGeometry(EARTH_RADIUS + 0.14, 48, 48),
-      new THREE.MeshStandardMaterial({
-        map: cloudTex,
-        transparent: true,
-        opacity: 0.28,
-        depthWrite: false,
-      })
-    );
-    this.earthCloudsMesh = clouds;
-    this.earthGroup.add(clouds);
-
-    // Atmosphere halo
-    const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(EARTH_RADIUS + 0.45, 48, 48),
-      new THREE.MeshBasicMaterial({
-        color: 0x6835fc,
-        transparent: true,
-        opacity: 0.18,
-        side: THREE.BackSide,
-      })
-    );
-    this.earthGroup.add(halo);
-
-    // Pins for Coimbatore & Cumbum (Theni District)
-    for (const pin of [
-      { lat: COPY.SITE.lat, lng: COPY.SITE.lng, color: 0xa084ff, size: 0.16 },
-      {
-        lat: COPY.SITE.theniLat,
-        lng: COPY.SITE.theniLng,
-        color: 0xffffff,
-        size: 0.12,
-      },
-    ]) {
-      const p = new THREE.Mesh(
-        new THREE.SphereGeometry(pin.size, 16, 16),
-        new THREE.MeshBasicMaterial({ color: pin.color })
-      );
-      p.position.set(...latLonToVec3(pin.lat, pin.lng, EARTH_RADIUS + 0.12));
-      this.earthGroup.add(p);
-    }
-
-    // Two orbital rings
-    for (const [tiltX, tiltZ, rad] of [
-      [0.42, 0.25, EARTH_RADIUS + 2.2],
-      [-0.3, 0.65, EARTH_RADIUS + 3.4],
-    ]) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(rad, 0.025, 12, 120),
-        new THREE.MeshBasicMaterial({
-          color: 0xa084ff,
-          transparent: true,
-          opacity: 0.45,
-        })
-      );
-      ring.rotation.set(tiltX, 0, tiltZ);
-      this.earthGroup.add(ring);
-    }
-
-    // Twinkling starfield
-    const starCount = 700;
-    const pos = new Float32Array(starCount * 3);
-    const aS = new Float32Array(starCount * 2);
-    for (let i = 0; i < starCount; i++) {
-      const u = 2 * Math.random() - 1;
-      const th = 6.283 * Math.random();
-      const s = Math.sqrt(1 - u * u);
-      const r = 120 + 260 * Math.random();
-      pos.set([s * Math.cos(th) * r, u * r, s * Math.sin(th) * r], i * 3);
-      aS.set([6.283 * Math.random(), 0.8 + 2.4 * Math.pow(Math.random(), 3)], i * 2);
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    starGeo.setAttribute("aS", new THREE.BufferAttribute(aS, 2));
-    const stars = new THREE.Points(starGeo, this.starMat);
-    this.earthGroup.add(stars);
+    const builtGlobe = buildStylizedGlobe(this.starMat);
+    this.earthGroup = builtGlobe.group;
+    this.coimbatorePin = builtGlobe.coimbatorePin;
 
     // Orbiting Finale Golden-Ratio Monument with finale-frame Earthshine shader
     const finaleMat = makeFinaleFrameMaterial(
@@ -890,8 +353,75 @@ export class NavistaraSceneEngine {
       COIMBATORE_NORM.clone().multiplyScalar(EARTH_RADIUS + 4.2)
     );
     this.finaleGroup.lookAt(0, 0, 0);
-    this.earthGroup.add(this.finaleGroup);
-    this.earthGroup.add(this.visitorLightsGroup);
+    this.earthGroup.add(this.finaleGroup, this.visitorLightsGroup);
+
+    this.scene.add(this.studioGroup, this.earthGroup);
+
+    this.resize(window.innerWidth, window.innerHeight);
+    this.applyTheme(this.isDark);
+    this.bindEvents();
+
+    (window as unknown as Record<string, unknown>).__glStat = {
+      frames: 0,
+      drawn: 0,
+      readyAt: Math.round(performance.now() / 100) / 10,
+      max: 0,
+      threw: "",
+    };
+
+    this.animate();
+  }
+
+  private buildVisitorDevice(): void {
+    this.deviceGroup.clear();
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const w = isMobile ? 0.34 : 0.68;
+    const h = isMobile ? 0.64 : 0.42;
+
+    const baseMetal = new THREE.MeshStandardMaterial({
+      color: 0x3b3d4a,
+      metalness: 0.9,
+      roughness: 0.36,
+    });
+    const edgedMat = makeEdgedDeviceMaterial(baseMetal, w / 2, h / 2, 0.012, 0.004);
+    const bezelMat = injectReveal(
+      new THREE.MeshStandardMaterial({
+        color: 0x0b0b12,
+        metalness: 0.25,
+        roughness: 0.15,
+      }),
+      false
+    );
+
+    const chassis = new THREE.Mesh(
+      new RoundedBoxGeometry(w, h, 0.022, 3, 0.012),
+      edgedMat
+    );
+    const bezel = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.024, h - 0.024), bezelMat);
+    bezel.position.z = 0.0115;
+
+    const screenW = w - 0.044;
+    const screenH = h - 0.044;
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(screenW, screenH),
+      this.screenMat
+    );
+    screen.position.z = 0.0122;
+
+    this.deviceGroup.add(chassis, bezel, screen);
+
+    if (!isMobile) {
+      const base = new THREE.Mesh(
+        new RoundedBoxGeometry(w, 0.018, 0.42, 3, 0.008),
+        edgedMat
+      );
+      base.position.set(0, -h / 2 - 0.01, 0.21);
+      this.deviceGroup.add(base);
+    }
+
+    this.deviceGroup.position.set(0.3, 0.75 + h / 2 + 0.02, 1.2);
+    this.screenWorldCenter.set(0.3, 0.75 + h / 2 + 0.02, 1.212);
+    this.screenDistance = screenH / (2 * Math.tan(THREE.MathUtils.degToRad(44) / 2));
   }
 
   public setVisitorLights(lights: Array<{ lat: number; lng: number }>): void {
@@ -900,7 +430,7 @@ export class NavistaraSceneEngine {
     const geo = new THREE.SphereGeometry(0.09, 10, 10);
     for (const pt of lights.slice(0, 40)) {
       const m = new THREE.Mesh(geo, mat);
-      m.position.set(...latLonToVec3(pt.lat, pt.lng, EARTH_RADIUS + 0.15));
+      m.position.set(...latLonToVec3(pt.lat, pt.lng, EARTH_RADIUS + 0.14));
       this.visitorLightsGroup.add(m);
     }
   }
@@ -908,10 +438,13 @@ export class NavistaraSceneEngine {
   public applyTheme(dark: boolean): void {
     this.isDark = dark;
     this.scene.background = new THREE.Color(dark ? 0x1a0f45 : 0xefeaf5);
-    this.ambientLight.intensity = dark ? 0.45 : 0.85;
-    this.sunLight.intensity = dark ? 0.85 : 1.9;
+    this.ambientLight.intensity = dark ? 0.48 : 0.88;
+    this.sunLight.intensity = dark ? 0.85 : 1.95;
     this.roomLight.intensity = dark ? 3.2 : 1.4;
     this.risoUniforms.uGlow.value = dark ? 0.52 : 0.08;
+    for (const wm of this.windowGlowMats) {
+      wm.emissiveIntensity = dark ? 1.15 : 0.25;
+    }
     paintLivePageCanvas(
       this.liveCanvas,
       dark,
@@ -951,15 +484,23 @@ export class NavistaraSceneEngine {
     this.studioGroup.visible = seg !== "earth" && !(seg === "loop" && t < 0.65);
     this.earthGroup.visible = seg === "zoomout" || seg === "earth" || seg === "loop";
 
+    // Slide studio entrance doors open when exiting
+    const doorOpen =
+      seg === "exit"
+        ? Math.sin(clamp(t, 0, 1) * Math.PI)
+        : 0;
+    this.doorLeft.position.x = -0.69 - doorOpen * 1.15;
+    this.doorRight.position.x = 0.69 + doorOpen * 1.15;
+
     // Pixel-wave reveal front during "break"
     if (seg === "page") {
       REVEAL_UNIFORMS.uRevR.value = -1;
       this.screenMat.uniforms.uLive.value = 1;
     } else if (seg === "break") {
-      REVEAL_UNIFORMS.uRevR.value = t * 18;
+      REVEAL_UNIFORMS.uRevR.value = 0.3 + t * 22;
       this.screenMat.uniforms.uLive.value = 1 - smoothstep(0.05, 0.55, t);
     } else if (seg === "loop") {
-      REVEAL_UNIFORMS.uRevR.value = -1;
+      REVEAL_UNIFORMS.uRevR.value = 100;
       this.screenMat.uniforms.uLive.value = smoothstep(0.45, 0.95, t);
     } else {
       REVEAL_UNIFORMS.uRevR.value = 100;
@@ -1068,8 +609,7 @@ export class NavistaraSceneEngine {
           up.lerpVectors(EARTH_CAMS.horizon.up, EARTH_CAMS.far.up, k).normalize();
           fov = EARTH_CAMS.horizon.fov + (EARTH_CAMS.far.fov - EARTH_CAMS.horizon.fov) * k;
         }
-        // Apply user drag orbit rotation in earth view
-        this.earthGroup.rotation.y = this.earthSpinYaw + tElapsed * 0.04;
+        this.earthGroup.rotation.y = this.earthSpinYaw + tElapsed * 0.035;
         this.earthGroup.rotation.x = clamp(this.earthSpinPitch, -0.5, 0.5);
         break;
       }
@@ -1095,24 +635,27 @@ export class NavistaraSceneEngine {
     if (this.disposed) return;
     this.rafId = requestAnimationFrame(this.animate);
     const t0 = performance.now();
-    const dt = this.clock.getDelta();
+    this.clock.getDelta();
     const elapsed = this.clock.elapsedTime;
 
     this.pearlUniforms.value = elapsed;
     this.risoUniforms.uTime.value = elapsed;
     this.starMat.uniforms.uTime.value = elapsed;
     this.screenMat.uniforms.uTime.value = elapsed;
-    if (this.earthCloudsMesh) {
-      this.earthCloudsMesh.rotation.y += dt * 0.015;
-    }
     this.finaleGroup.rotation.y = elapsed * 0.25;
+    const pulse = 1 + 0.14 * Math.sin(elapsed * 2.6);
+    this.coimbatorePin.scale.set(pulse, pulse, 1);
 
     this.updateCamera(elapsed);
 
     try {
       this.renderer.render(this.scene, this.camera);
-      const stat = (window as unknown as Record<string, { frames: number; drawn: number; max: number }>)
-        .__glStat;
+      const stat = (
+        window as unknown as Record<
+          string,
+          { frames: number; drawn: number; max: number }
+        >
+      ).__glStat;
       if (stat) {
         stat.frames++;
         stat.drawn++;

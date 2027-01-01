@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Navistara Groups is a multidisciplinary Indian enterprise rooted in Tamil Nadu (Cumbum, Theni District & Coimbatore), connecting technology, creative media, and logistics into one unified ecosystem.",
+    "Navistara Groups is a multidisciplinary Indian enterprise rooted in Coimbatore, Tamil Nadu, India, connecting technology, creative media, and logistics into one unified ecosystem.",
   keywords: [
     "Navistara Groups",
     "Navistara Technologies",
@@ -49,8 +49,8 @@ export const metadata: Metadata = {
     "UDYAM-TN-23-0073293",
     "Tamil Nadu enterprise",
     "Coimbatore",
-    "Cumbum",
-    "Theni",
+    "Tamil Nadu",
+    "India",
   ],
   manifest: "/manifest.webmanifest",
   icons: {
@@ -93,7 +93,7 @@ export default function RootLayout({
         logo: `${COPY.SITE.url}/images/navistara-logo.webp`,
         address: {
           "@type": "PostalAddress",
-          addressLocality: "Cumbum, Theni District",
+          addressLocality: "Coimbatore",
           addressRegion: "Tamil Nadu",
           addressCountry: "IN",
         },

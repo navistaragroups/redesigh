@@ -26,7 +26,7 @@ export function NotionSheet({ onJumpTo3D, onOpenContact }: NotionSheetProps) {
 
         <div className="relative mx-auto max-w-4xl text-center">
           <p className="mono text-xs uppercase tracking-[0.26em] text-[var(--n-muted)]">
-            NAVISTARA GROUPS · CUMBUM &amp; COIMBATORE, TAMIL NADU
+            NAVISTARA GROUPS · COIMBATORE, TAMIL NADU, INDIA
           </p>
           <h1 className="serif-em mt-5 text-5xl leading-[1.03] tracking-tight sm:text-7xl">
             Scroll to
@@ -69,6 +69,15 @@ export function NotionSheet({ onJumpTo3D, onOpenContact }: NotionSheetProps) {
             >
               <span>Partner With Us</span>
             </button>
+          </div>
+
+          {/* FAVE-style monochrome editorial team illustration anchored below hero */}
+          <div className="mx-auto mt-10 max-w-md overflow-hidden rounded-2xl border border-[var(--n-line)]/50">
+            <img
+              src="/images/navistara-team-art.jpg"
+              alt="Navistara Groups monochrome team illustration"
+              className="w-full object-cover transition duration-300 [html[data-theme=light]_&]:invert"
+            />
           </div>
         </div>
       </section>

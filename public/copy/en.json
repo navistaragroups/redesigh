@@ -6,7 +6,7 @@
     "legal": "NAVISTARA GROUPS",
     "url": "https://navistaragroups.com",
     "email": "navistaragroups@gmail.com",
-    "address": "Cumbum, Theni District, Tamil Nadu, India",
+    "address": "Coimbatore, Tamil Nadu, India",
     "operationsHub": "Coimbatore, Tamil Nadu, India",
     "udyam": "UDYAM-TN-23-0073293",
     "classification": "Micro Enterprise · Services",
@@ -84,7 +84,7 @@
       { "n": "2025", "l": "Enterprise registration (22 July 2025)" },
       { "n": "20", "l": "Registered NIC activity codes" },
       { "n": "2026", "l": "Udyam MSME record (5 August 2026)" },
-      { "n": "TN-23", "l": "UDYAM-TN-23-0073293 · Cumbum, Theni" }
+      { "n": "TN-23", "l": "UDYAM-TN-23-0073293 · Coimbatore, TN" }
     ]
   },
   "DIVISIONS": [
@@ -214,22 +214,22 @@
     "cursor": "Verify Udyam"
   },
   "DISTRICT": {
-    "kicker": "Cumbum, Theni & Coimbatore — Tamil Nadu"
+    "kicker": "Coimbatore, Tamil Nadu — India"
   },
   "SEOUL": {
-    "kicker": "Tamil Nadu, India",
+    "kicker": "Coimbatore, Tamil Nadu, India",
     "lines": [
-      "Rooted in Tamil Nadu, built for the world.",
+      "Rooted in Coimbatore, Tamil Nadu, built for the world.",
       "One vision. Infinite possibilities."
     ],
-    "stamp": "CUMBUM · THENI · COIMBATORE · TAMIL NADU ·"
+    "stamp": "COIMBATORE · TAMIL NADU · INDIA ·"
   },
   "EARTH": {
-    "kicker": "From Tamil Nadu, to everywhere",
+    "kicker": "From Coimbatore, Tamil Nadu, to everywhere",
     "title": "Let's *talk.*",
     "end": "Every end is a door.",
     "push": "Where the frame ends, a world begins",
-    "body": "Asia → India → Tamil Nadu → Coimbatore & Cumbum, Theni District.",
+    "body": "Asia → India → Tamil Nadu → Coimbatore.",
     "drag": "Drag to spin the Earth",
     "swipe": "Swipe sideways to spin the Earth",
     "theEnd": "The end.",
@@ -275,7 +275,7 @@
     "team": "Leadership & Roles · People Building Navistara - NAVISTARA GROUPS",
     "projects": "Projects & Divisions · JORA & Navistara Visuals - NAVISTARA GROUPS",
     "contact": "Contact & Registration · UDYAM-TN-23-0073293 - NAVISTARA GROUPS",
-    "lets-talk": "Let's Talk · From Tamil Nadu to Everywhere - NAVISTARA GROUPS",
-    "tamil-nadu": "Tamil Nadu, India · Cumbum & Coimbatore - NAVISTARA GROUPS"
+    "lets-talk": "Let's Talk · From Coimbatore, Tamil Nadu to Everywhere - NAVISTARA GROUPS",
+    "tamil-nadu": "Coimbatore, Tamil Nadu, India - NAVISTARA GROUPS"
   }
 }

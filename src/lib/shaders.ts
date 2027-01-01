@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 export const REVEAL_UNIFORMS = {
-  uRevC: { value: new THREE.Vector3(0.3, 0.8, 1.2) },
+  uRevC: { value: new THREE.Vector3(0.3, 0.98, 1.2) },
   uRevR: { value: -1 },
 };
 
@@ -47,13 +47,13 @@ const GLSL_REVEAL = `
     return d < 0.0 ? -d * 5.0 : d;
   }
   vec3 kRevealRim(float rv){
-    if (uRevR < 0.0) return vec3(0.0);
+    if (uRevR < 0.0 || uRevR > 80.0) return vec3(0.0);
     float w = 0.05 + uRevR * 0.05;
-    return vec3(0.6, 0.34, 2.8) * exp(-rv / w) * (2.4 / (1.0 + uRevR * 0.09));
+    return vec3(0.6, 0.34, 2.8) * exp(-rv / w) * (2.6 / (1.0 + uRevR * 0.09));
   }
 `;
 
-export function injectReveal<T extends THREE.Material>(mat: T): T {
+export function injectReveal<T extends THREE.Material>(mat: T, allowDiscard = true): T {
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
@@ -77,14 +77,16 @@ export function injectReveal<T extends THREE.Material>(mat: T): T {
       .replace("#include <common>", `#include <common>\nvarying vec3 vWp;\n${GLSL_REVEAL}`)
       .replace(
         "#include <clipping_planes_fragment>",
-        "#include <clipping_planes_fragment>\nfloat kRv = kReveal(vWp);"
+        `#include <clipping_planes_fragment>
+        float kRv = kReveal(vWp);
+        ${allowDiscard ? "if (uRevR >= 0.0 && uRevR < 80.0 && kRv > 0.28) discard;" : ""}`
       )
       .replace(
         "#include <opaque_fragment>",
         "outgoingLight += kRevealRim(kRv);\n#include <opaque_fragment>"
       );
   };
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey.call(mat) : ""}+rev`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey.call(mat) : ""}+rev${allowDiscard ? "d" : ""}`;
   return mat;
 }
 
@@ -92,7 +94,8 @@ export function makeGrainyMaterial(
   mat: THREE.MeshStandardMaterial,
   grain = 1,
   scale = 1,
-  brick = 0
+  brick = 0,
+  allowDiscard = true
 ): THREE.MeshStandardMaterial {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uBrick = { value: brick };
@@ -120,7 +123,9 @@ export function makeGrainyMaterial(
       )
       .replace(
         "#include <clipping_planes_fragment>",
-        "#include <clipping_planes_fragment>\nfloat kRv = kReveal(vWp);"
+        `#include <clipping_planes_fragment>
+        float kRv = kReveal(vWp);
+        ${allowDiscard ? "if (uRevR >= 0.0 && uRevR < 80.0 && kRv > 0.28) discard;" : ""}`
       )
       .replace(
         "#include <color_fragment>",
@@ -155,7 +160,55 @@ export function makeGrainyMaterial(
         "outgoingLight += kRevealRim(kRv);\n#include <opaque_fragment>"
       );
   };
-  mat.customProgramCacheKey = () => `grainy${brick > 0 ? "-brick" : ""}+rev`;
+  mat.customProgramCacheKey = () =>
+    `grainy${brick > 0 ? "-brick" : ""}+rev${allowDiscard ? "d" : ""}`;
+  return mat;
+}
+
+export function makeEdgedDeviceMaterial(
+  base: THREE.MeshStandardMaterial,
+  halfW: number,
+  halfH: number,
+  bevelRadius: number,
+  edgeWidth: number
+): THREE.MeshStandardMaterial {
+  const mat = base.clone();
+  const uEdge = { value: new THREE.Vector4(halfW, halfH, bevelRadius, edgeWidth) };
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uEdge = uEdge;
+    shader.uniforms.uWirePx = WIRE_UNIFORMS.px;
+    shader.uniforms.uWireMin = WIRE_UNIFORMS.min;
+    shader.uniforms.uWireFade = WIRE_UNIFORMS.fade;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform vec4 uEdge;\nuniform float uWirePx, uWireMin;\nvarying float vEdge;"
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        {
+          vec2 core = max(vec2(1e-4), uEdge.xy - uEdge.z);
+          vec2 out2 = transformed.xy - clamp(transformed.xy, -core, core);
+          float px = -(modelViewMatrix * vec4(transformed, 1.0)).z * uWirePx / max(0.001, projectionMatrix[1][1]);
+          float ring = max(uEdge.w, uWireMin * px);
+          float len2 = max(length(out2), 1e-6);
+          transformed.xy += (out2 / len2) * (min(ring, max(uEdge.w, 0.035 * min(uEdge.x, uEdge.y))) - uEdge.w);
+          vEdge = uEdge.w / max(ring, 1e-5);
+        }`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uWireFade;\nvarying float vEdge;")
+      .replace(
+        "#include <roughnessmap_fragment>",
+        "#include <roughnessmap_fragment>\nroughnessFactor = mix(1.0, roughnessFactor, vEdge);"
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        "outgoingLight *= mix(1.0, vEdge, uWireFade);\n#include <opaque_fragment>"
+      );
+  };
+  mat.customProgramCacheKey = () => "edged";
   return mat;
 }
 
@@ -241,7 +294,10 @@ export function makeFoilMaterial(map: THREE.Texture): THREE.MeshStandardMaterial
   return injectReveal(mat);
 }
 
-export function makeRisoMaterial(size: [number, number]): {
+export function makeRisoMaterial(
+  size: [number, number],
+  map?: THREE.Texture | null
+): {
   mat: THREE.MeshStandardMaterial;
   uniforms: {
     uTime: { value: number };
@@ -257,6 +313,7 @@ export function makeRisoMaterial(size: [number, number]): {
     uGlow: { value: 0.25 },
   };
   const mat = new THREE.MeshStandardMaterial({
+    map: map || null,
     roughness: 0.85,
     metalness: 0,
   });
@@ -294,21 +351,29 @@ export function makeRisoMaterial(size: [number, number]): {
         }`
       )
       .replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
-        {
+        "#include <map_fragment>",
+        `{
           vec2 pm = vRisoUv * uSize;
           vec3 paper = vec3(0.93, 0.87, 0.92);
           float dv = rsDots(pm, 0.42, 0.034, 0.0);
           float db = rsDots(pm + 0.009, 1.2, 0.041, 1.0);
-          vec3 print = paper * mix(vec3(1.0), vec3(0.94, 0.52, 0.66), db * 0.85) * mix(vec3(1.0), vec3(0.41, 0.21, 0.98), dv * 0.92);
-          diffuseColor.rgb = print;
+          vec3 print = paper * mix(vec3(1.0), vec3(0.94, 0.52, 0.66), db * 0.85) * mix(vec3(1.0), vec3(0.3, 0.14, 0.92), dv * 0.92);
+          #ifdef USE_MAP
+            vec4 tex = texture2D(map, vRisoUv);
+            vec2 gUv = vRisoUv + vec2(0.0035, -0.003) * (1.0 + 0.4 * sin(uTime * 0.6));
+            float lum = dot(tex.rgb, vec3(0.333));
+            float ghostLum = dot(texture2D(map, gUv).rgb, vec3(0.333));
+            print = mix(print, print * vec3(0.96, 0.55, 0.7), (1.0 - ghostLum) * 0.35);
+            diffuseColor.rgb = mix(print * (0.65 + 0.55 * tex.rgb), mix(vec3(0.08, 0.04, 0.25), paper, lum), 0.52);
+          #else
+            diffuseColor.rgb = print;
+          #endif
           vec2 gl = (vRisoUv - vec2(0.5, 0.58)) * vec2(1.0, 1.25);
           totalEmissiveRadiance += diffuseColor.rgb * uGlow * (0.6 + 0.4 * exp(-dot(gl, gl) * 3.2));
         }`
       );
   };
-  mat.customProgramCacheKey = () => "riso";
+  mat.customProgramCacheKey = () => "riso-v2";
   return { mat, uniforms };
 }
 
