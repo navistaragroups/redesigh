@@ -1,0 +1,281 @@
+{
+  "lang": "en",
+  "SITE": {
+    "name": "NAVISTARA GROUPS",
+    "shortName": "Navistara®",
+    "legal": "NAVISTARA GROUPS",
+    "url": "https://navistaragroups.com",
+    "email": "navistaragroups@gmail.com",
+    "address": "Cumbum, Theni District, Tamil Nadu, India",
+    "operationsHub": "Coimbatore, Tamil Nadu, India",
+    "udyam": "UDYAM-TN-23-0073293",
+    "classification": "Micro Enterprise · Services",
+    "registeredDate": "22 July 2025",
+    "udyamDate": "5 August 2026",
+    "verificationUrl": "https://udyamregistration.gov.in/Udyam_Verify.aspx",
+    "lat": 11.0168,
+    "lng": 76.9558,
+    "theniLat": 9.7364,
+    "theniLng": 77.2836,
+    "founded": 2025
+  },
+  "LEVELS": [
+    { "id": "page", "lv": "01", "alt": 0.4, "label": "Page" },
+    { "id": "office", "lv": "02", "alt": 2, "label": "Studio" },
+    { "id": "building", "lv": "03", "alt": 30, "label": "Building" },
+    { "id": "district", "lv": "04", "alt": 420, "label": "Tamil Nadu" },
+    { "id": "earth", "lv": "05", "alt": 12742000, "label": "Earth" }
+  ],
+  "UI": {
+    "scrollHint": "Scroll to break the frame",
+    "skip": "Skip to 3D",
+    "enter": "Enter",
+    "loading": "Loading the Navistara studio",
+    "menu": "Menu",
+    "close": "Close",
+    "startProject": "Partner with us",
+    "visit": "Explore",
+    "next": "Next",
+    "prev": "Prev",
+    "toDark": "View in dark mode — night",
+    "toLight": "View in light mode — day"
+  },
+  "NAV": [
+    { "id": "page", "label": "Home", "scene": "Wake up." },
+    { "id": "about", "label": "About", "scene": "One vision." },
+    { "id": "people", "label": "Philosophy", "scene": "There is\nno frame." },
+    { "id": "faves", "label": "Team", "scene": "Red pill\nor blue pill?" },
+    { "id": "projects", "label": "Projects", "scene": "Knowing is\nnot walking." },
+    { "id": "building", "label": "Registration", "scene": "The door." },
+    { "id": "earth", "label": "Contact", "scene": "Beyond\nboundaries." }
+  ],
+  "OPENING": "One *Vision.*",
+  "CLOSING": "Infinite *Possibilities.*",
+  "BREAK": {
+    "monitor": "This is your frame.",
+    "resize": "Scroll with us to step outside it.",
+    "wheel": "Outside every frame, another dimension",
+    "sub": "of technology. of visuals. of logistics."
+  },
+  "PILLS": {
+    "red": [
+      "Beginnings are always bold, and uncharted.",
+      "Let's build Tamil Nadu's next connected ecosystem together."
+    ],
+    "blue": [
+      "Stay inside the single-industry frame, as you always have.",
+      "Or scroll forward to see how our divisions connect."
+    ]
+  },
+  "HUDCOPY": {
+    "wheel": "Outside every frame, another dimension",
+    "lap": "Lap {n}",
+    "frames": "Altitudes"
+  },
+  "ABOUT": {
+    "kicker": "About Navistara Groups",
+    "heading": "One Group. Many *Possibilities.*",
+    "paragraphs": [
+      "Navistara Groups is a multidisciplinary enterprise built on a vision of innovation, creativity and sustainable growth. Our ambition is to connect technology, creative industries and emerging business opportunities through a unified ecosystem.",
+      "Rooted in Tamil Nadu, we aspire to create meaningful solutions, empower businesses and develop opportunities that contribute to a better tomorrow.",
+      "We believe the future belongs to those who dare to imagine, innovate and build."
+    ],
+    "stats": [
+      { "n": "2025", "l": "Enterprise registration (22 July 2025)" },
+      { "n": "20", "l": "Registered NIC activity codes" },
+      { "n": "2026", "l": "Udyam MSME record (5 August 2026)" },
+      { "n": "TN-23", "l": "UDYAM-TN-23-0073293 · Cumbum, Theni" }
+    ]
+  },
+  "DIVISIONS": [
+    {
+      "id": "technologies",
+      "code": "01",
+      "name": "Navistara Technologies",
+      "tagline": "Engineering the Digital Future.",
+      "description": "Custom software development, website development, web portals, IT consulting, software maintenance and digital solutions.",
+      "classifications": ["Future Initiative"],
+      "highlights": [
+        "Custom Web & Portal Architecture",
+        "Full-Stack Software Engineering",
+        "IT Consulting & Lifecycle Maintenance"
+      ],
+      "accentHex": "#6835fc"
+    },
+    {
+      "id": "logistics",
+      "code": "04",
+      "name": "Navistara Logistics",
+      "tagline": "Connecting People. Delivering Possibilities.",
+      "description": "Courier services, delivery solutions and future logistics initiatives.",
+      "classifications": ["Active Services"],
+      "highlights": [
+        "Regional Courier & Dispatch",
+        "Last-Mile Delivery Networks",
+        "Smart Routing Initiatives"
+      ],
+      "accentHex": "#a084ff"
+    }
+  ],
+  "PROJECTS": [
+    {
+      "id": "jora",
+      "name": "JORA",
+      "year": "Launched",
+      "division": "Navistara Technologies & Logistics",
+      "subtitle": "Proposed Hyperlocal Commerce Ecosystem",
+      "tags": ["Launched", "Hyperlocal", "Tamil Nadu"],
+      "desc": "An architectural blueprint connecting neighborhood merchants, digital storefronts, and rapid regional fulfillment across Tamil Nadu.",
+      "objectives": [
+        "Unified merchant discovery & digital ordering",
+        "Hyperlocal dispatch workflow integration",
+        "Built for tier-2 and tier-3 Indian cities"
+      ],
+      "timeline": "Architecture & Feasibility Phase"
+    },
+    {
+      "id": "navistara-visuals-initiative",
+      "name": "Navistara Visuals",
+      "year": "In Development",
+      "division": "Navistara Visuals",
+      "subtitle": "Creative Media & Storytelling Studio Initiative",
+      "tags": ["In Development", "Brand", "Motion"],
+      "desc": "Developing cohesive brand systems, motion design pipelines, and visual storytelling capabilities for emerging enterprises.",
+      "objectives": [
+        "Visual identity & digital design systems",
+        "Commercial motion graphics & brand films",
+        "Advertising communication frameworks"
+      ],
+      "timeline": "Active Capability Buildout"
+    }
+  ],
+  "PHILOSOPHY_COPY": {
+    "kicker": "Vision, Mission & Core Values",
+    "heading": "Guided by Purpose. Driven by *Principles.*",
+    "vision": "To build a diversified and innovative business ecosystem that creates meaningful opportunities across industries and contributes to sustainable progress.",
+    "mission": "To transform ideas into practical solutions through technology, creativity, responsible entrepreneurship and continuous innovation."
+  },
+  "PHILOSOPHY": [
+    { "no": "01", "seg": "people", "title": "Innovation & Creativity", "body": "Pioneering practical digital and operational models while fusing imagination with purposeful visual and product craft." },
+    { "no": "02", "seg": "different", "title": "Integrity & Excellence", "body": "Transparent governance, honest claims, accountable delivery, and holding every interface and partnership to high standards." },
+    { "no": "03", "seg": "pro", "title": "Collaboration & Sustainable Growth", "body": "Connecting industries, creators, and communities into one ecosystem to build enduring regional progress." }
+  ],
+  "VALUES": [
+    { "name": "Innovation", "description": "Pioneering practical digital and operational models." },
+    { "name": "Integrity", "description": "Transparent governance, honest claims, and accountable delivery." },
+    { "name": "Creativity", "description": "Fusing imagination with purposeful visual and product craft." },
+    { "name": "Excellence", "description": "Holding every interface, service, and partnership to high standards." },
+    { "name": "Collaboration", "description": "Connecting industries, creators, and communities into one ecosystem." },
+    { "name": "Sustainable Growth", "description": "Building enduring value rooted in long-term regional progress." }
+  ],
+  "TEAM": [
+    {
+      "id": "founder-managing-visionary",
+      "name": "NAVEEN",
+      "role": "Founder & Chief Executive Officer",
+      "department": "Executive Leadership",
+      "intro": "Guiding Navistara Groups' multidisciplinary roadmap across technology, creative media, logistics, and emerging ventures from Tamil Nadu.",
+      "photo": "/images/roles/naveen.jpg",
+      "accent": "#ed333b"
+    },
+    {
+      "id": "creative-director-visuals",
+      "name": "Akshay",
+      "role": "Developer",
+      "department": "Navistara Technologies",
+      "intro": "Contributed to the website development and interactive digital engineering for Navistara Groups.",
+      "photo": "/images/roles/akshay.jpg",
+      "accent": "#D4AF37"
+    }
+  ],
+  "FAVES": {
+    "kicker": "Leadership & Company Roles",
+    "title": "People building *Navistara.*",
+    "select": "Player select",
+    "team": "Leadership",
+    "body": "The leadership and builders driving Navistara Groups across technology, creative visuals, and logistics from Tamil Nadu."
+  },
+  "FOUNDER_NOTE": {
+    "heading": "Every Vision Begins with an Idea.",
+    "message": "Navistara Groups was envisioned with the belief that innovation should never be limited to a single industry. Through creativity, technology and entrepreneurship, we aspire to build an ecosystem that transforms possibilities into meaningful progress.",
+    "name": "Founder & Managing Visionary",
+    "designation": "NAVISTARA GROUPS"
+  },
+  "PROJECTS_COPY": {
+    "kicker": "Innovation & Active Ecosystem",
+    "title": "The future is what we *build.*",
+    "selected": "Published initiatives",
+    "cursor": "Inspect"
+  },
+  "CONTACT": {
+    "kicker": "Verified Enterprise Foundations",
+    "heading": "Building Tomorrow, Beyond *Boundaries.*",
+    "sub": "Whether you are exploring software engineering, logistics solutions, or ecosystem partnerships, our team responds directly from Tamil Nadu.",
+    "cursor": "Verify Udyam"
+  },
+  "DISTRICT": {
+    "kicker": "Cumbum, Theni & Coimbatore — Tamil Nadu"
+  },
+  "SEOUL": {
+    "kicker": "Tamil Nadu, India",
+    "lines": [
+      "Rooted in Tamil Nadu, built for the world.",
+      "One vision. Infinite possibilities."
+    ],
+    "stamp": "CUMBUM · THENI · COIMBATORE · TAMIL NADU ·"
+  },
+  "EARTH": {
+    "kicker": "From Tamil Nadu, to everywhere",
+    "title": "Let's *talk.*",
+    "end": "Every end is a door.",
+    "push": "Where the frame ends, a world begins",
+    "body": "Asia → India → Tamil Nadu → Coimbatore & Cumbum, Theni District.",
+    "drag": "Drag to spin the Earth",
+    "swipe": "Swipe sideways to spin the Earth",
+    "theEnd": "The end.",
+    "once": "Once more"
+  },
+  "BOOKS": {
+    "high": [
+      ["Zero to One", "Peter Thiel"],
+      ["Clean Architecture", "Robert C. Martin"],
+      ["WebGL & Shaders", "Navistara Tech"],
+      ["Hyperlocal Networks", "JORA Blueprint"],
+      ["Designing Data Systems", "Martin Kleppmann"],
+      ["Creative Code", "Navistara Visuals"]
+    ],
+    "low": [
+      ["Thirukkural", "Thiruvalluvar"],
+      ["Designing Design", "Kenya Hara"],
+      ["The Art of Doing Science", "Richard Hamming"],
+      ["Systems Thinking", "Donella Meadows"]
+    ],
+    "table": [
+      ["The Design of Everyday Things", "Don Norman"],
+      ["TypeScript Craft", "Navistara Tech"]
+    ]
+  },
+  "FORM": {
+    "title": "Connect with Navistara Groups",
+    "sub": "Whether you are exploring software engineering, logistics partnerships, or ecosystem collaborations, reach out directly.",
+    "name": "Full Name",
+    "company": "Company / Organization",
+    "email": "Email Address",
+    "phone": "Phone Number",
+    "division": "Division / Initiative",
+    "message": "Tell us about your vision or inquiry",
+    "submit": "Send Inquiry",
+    "sending": "Sending…",
+    "done": "Thank you — your message has been received. Our team in Tamil Nadu will respond shortly."
+  },
+  "titles": {
+    "home": "NAVISTARA GROUPS — One Vision. Infinite Possibilities.",
+    "about": "About · Multidisciplinary Enterprise in Tamil Nadu - NAVISTARA GROUPS",
+    "philosophy": "Vision & Values · Guided by Purpose - NAVISTARA GROUPS",
+    "team": "Leadership & Roles · People Building Navistara - NAVISTARA GROUPS",
+    "projects": "Projects & Divisions · JORA & Navistara Visuals - NAVISTARA GROUPS",
+    "contact": "Contact & Registration · UDYAM-TN-23-0073293 - NAVISTARA GROUPS",
+    "lets-talk": "Let's Talk · From Tamil Nadu to Everywhere - NAVISTARA GROUPS",
+    "tamil-nadu": "Tamil Nadu, India · Cumbum & Coimbatore - NAVISTARA GROUPS"
+  }
+}

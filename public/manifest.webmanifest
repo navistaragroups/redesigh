@@ -1,0 +1,13 @@
+{
+  "name": "NAVISTARA GROUPS",
+  "short_name": "Navistara®",
+  "description": "Navistara Groups — One Vision. Infinite Possibilities. Multidisciplinary enterprise in Tamil Nadu connecting technology, creative media, and logistics.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#6835fc",
+  "theme_color": "#6835fc",
+  "icons": [
+    { "src": "/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

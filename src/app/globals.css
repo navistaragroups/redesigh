@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #efeaf5;
+  --ink: #1c1b25;
+  --violet: #6835fc;
+  --violet-light: #a084ff;
+  --violet-deep: #431db6;
+  --night: #1a0f45;
+  --danger: #c0264f;
+
+  --font-sans: var(--font-geist), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: var(--font-instrument), Georgia, serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --pad: clamp(18px, 3vw, 40px);
+}
+
+:root,
+.t-light {
+  --bg: var(--paper);
+  --bg-2: #f7f4fb;
+  --fg: var(--ink);
+  --accent: var(--violet);
+  --on-accent: #ffffff;
+  --a-muted: 64%;
+  --a-soft: 86%;
+  --a-faint: 46%;
+  --a-line: 20%;
+}
+
+html[data-theme="dark"],
+.t-dark {
+  --bg: var(--night);
+  --bg-2: #22145a;
+  --fg: var(--paper);
+  --accent: var(--violet-light);
+  --on-accent: var(--night);
+  --a-muted: 64%;
+  --a-soft: 86%;
+  --a-faint: 46%;
+  --a-line: 22%;
+}
+
+.t-brand {
+  --bg: var(--violet);
+  --bg-2: var(--violet-deep);
+  --fg: #ffffff;
+  --accent: #d9ccff;
+  --on-accent: var(--violet-deep);
+  --a-muted: 80%;
+  --a-soft: 92%;
+  --a-faint: 58%;
+  --a-line: 34%;
+}
+
+:root,
+.t-light,
+.t-dark,
+.t-brand,
+.stage,
+.chrome,
+.ch {
+  --muted: color-mix(in srgb, var(--fg) var(--a-muted), transparent);
+  --soft: color-mix(in srgb, var(--fg) var(--a-soft), transparent);
+  --faint: color-mix(in srgb, var(--fg) var(--a-faint), transparent);
+  --line: color-mix(in srgb, var(--fg) var(--a-line), transparent);
+  --track: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+
+/* Notion 2D sheet theme tokens */
+.notion-sheet {
+  --n-bg: #efeaf5;
+  --n-raise: #f7f4fb;
+  --n-fg: #1c1b25;
+  --n-muted: #5f5878;
+  --n-line: rgba(28, 27, 37, 0.14);
+  --n-lilac: #6835fc;
+  --n-chip: rgba(104, 53, 252, 0.12);
+  background: var(--n-bg);
+  color: var(--n-fg);
+  font-family: var(--font-sans);
+}
+
+html[data-theme="dark"] .notion-sheet {
+  --n-bg: #0c091c;
+  --n-raise: #181239;
+  --n-fg: #ece8fa;
+  --n-muted: #a39cc4;
+  --n-line: rgba(170, 150, 255, 0.2);
+  --n-lilac: #b9a3ff;
+  --n-chip: rgba(104, 53, 252, 0.24);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.serif-em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.stage-canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.hud-progress-track {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--track);
+  z-index: 60;
+  pointer-events: none;
+}
+
+.hud-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+@keyframes wheel-bob {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(5px);
+    opacity: 0.25;
+  }
+}
+
+.wheel-dot {
+  animation: wheel-bob 1.7s var(--ease-io) infinite;
+}
+
+@keyframes horizon-glow {
+  0%, 100% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.horizon-pulse {
+  animation: horizon-glow 5s ease-in-out infinite;
+}

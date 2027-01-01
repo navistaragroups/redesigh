@@ -1,0 +1,44 @@
+# NAVISTARA GROUPS
+
+> NAVISTARA GROUPS is a multidisciplinary Indian enterprise rooted in Tamil Nadu (Cumbum, Theni District & Coimbatore), connecting technology, creative media, logistics, and emerging initiatives into one unified ecosystem. Tagline: "One Vision. Infinite Possibilities."
+
+This file is the machine-readable guide to https://navistaragroups.com for language models and answer engines. The website is an interactive "Break The Frame" 3D experience: it opens as a 2D workspace sheet and pulls out into a 3D studio, the Navistara building, Tamil Nadu, and the turning Earth.
+
+## Verified Enterprise Registration
+
+- Legal Enterprise Name: NAVISTARA GROUPS
+- MSME Udyam Registration Number: UDYAM-TN-23-0073293
+- Classification: Micro Enterprise (Major Activity: Services)
+- Enterprise Registration Date: 22 July 2025
+- Udyam Registration Date: 5 August 2026
+- Registered NIC Activity Codes: 20
+- Registered Location: Cumbum, Theni District, Tamil Nadu, India
+- Operations Coordinates: Coimbatore, Tamil Nadu (11.0168° N, 76.9558° E)
+- Official Verification Portal: https://udyamregistration.gov.in/Udyam_Verify.aspx
+
+## Active & Published Divisions
+
+- **Navistara Technologies** (`01`, Future Initiative): Custom software development, website development, web portals, IT consulting, software maintenance and digital solutions.
+- **Navistara Logistics** (`04`, Active Services): Courier services, delivery solutions and future logistics initiatives (Regional Courier & Dispatch, Last-Mile Delivery Networks, Smart Routing Initiatives).
+
+## Published Initiatives & Projects
+
+- **JORA** (`Launched`, Navistara Technologies & Logistics): Proposed Hyperlocal Commerce Ecosystem — connecting neighborhood merchants, digital storefronts, and rapid regional fulfillment across Tamil Nadu (Architecture & Feasibility Phase).
+- **Navistara Visuals** (`In Development`, Navistara Visuals): Creative Media & Storytelling Studio Initiative — cohesive brand systems, motion design pipelines, and visual storytelling capabilities for emerging enterprises.
+
+## Leadership & Team
+
+- **NAVEEN** — Founder & Chief Executive Officer (Executive Leadership): Guiding Navistara Groups' multidisciplinary roadmap across technology, creative media, logistics, and emerging ventures from Tamil Nadu.
+- **Akshay** — Developer (Navistara Technologies): Contributed to website development and digital engineering.
+
+## Vision, Mission & Core Values
+
+- **Vision:** To build a diversified and innovative business ecosystem that creates meaningful opportunities across industries and contributes to sustainable progress.
+- **Mission:** To transform ideas into practical solutions through technology, creativity, responsible entrepreneurship and continuous innovation.
+- **Core Values:** Innovation, Integrity, Creativity, Excellence, Collaboration, Sustainable Growth.
+
+## Contact
+
+- Email: navistaragroups@gmail.com
+- Region: Tamil Nadu, India (Cumbum, Theni District & Coimbatore)
+- Routes: `/`, `/about`, `/philosophy`, `/team`, `/projects`, `/contact`, `/lets-talk`, `/tamil-nadu`, `/roles`, `/careers`, `/privacy`, `/terms`
